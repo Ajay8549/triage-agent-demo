@@ -65,7 +65,7 @@ jobs:
             - name: Analyze failure
               env: 
                 GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
-              run: python scripts/triage.py test-outputs.txt > triage-summary.md
+              run: python scripts/triage.py test-output.txt > triage-summary.md
 
             - name: Comment on PR
               env: 
