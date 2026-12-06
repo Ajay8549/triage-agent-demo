@@ -27,9 +27,13 @@ jobs:
             - name: Run tests
               run: python -m pytest 2>&1 | tee test-output.txt
 
+            - name: Set artifact name
+              id: artifact-name
+              run: echo "name=test-log-$(date -u +'%Y%m%d-%H%M%S')" >> "$GITHUB_OUTPUT"
+
             - name: Upload test log
               if: always()
               uses: actions/upload-artifact@v4
               with:
-                name: test-log
+                name: ${{ steps.artifact-name.outputs.name }}
                 path: test-output.txt
