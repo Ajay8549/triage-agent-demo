@@ -1,0 +1,20 @@
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0
+rootdir: /home/runner/work/triage-agent-demo/triage-agent-demo
+collected 5 items
+
+tests/test_calculator.py F....                                           [100%]
+
+=================================== FAILURES ===================================
+___________________________________ test_Add ___________________________________
+
+    def test_Add():
+>       assert add(2, 3) == 6
+E       assert 5 == 6
+E        +  where 5 = add(2, 3)
+
+tests/test_calculator.py:5: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_calculator.py::test_Add - assert 5 == 6
+ +  where 5 = add(2, 3)
+========================= 1 failed, 4 passed in 0.11s ==========================

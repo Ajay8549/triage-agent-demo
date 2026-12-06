@@ -25,15 +25,49 @@ jobs:
                     pip install -r requirements.txt
 
             - name: Run tests
+              shell: bash
               run: python -m pytest 2>&1 | tee test-output.txt
 
-            - name: Set artifact name
-              id: artifact-name
-              run: echo "name=test-log-$(date -u +'%Y%m%d-%H%M%S')" >> "$GITHUB_OUTPUT"
+            # - name: Set artifact name
+            #   id: artifact-name
+            #   run: echo "name=test-log-$(date -u +'%Y%m%d-%H%M%S')" >> "$GITHUB_OUTPUT"
 
             - name: Upload test log
               if: always()
               uses: actions/upload-artifact@v4
               with:
-                name: ${{ steps.artifact-name.outputs.name }}
+                # name: ${{ steps.artifact-name.outputs.name }}
+                name: test-log
                 path: test-output.txt
+    triage:
+        needs: test
+        if: failure() && github.event.pull_request.head.repo.full_name == github.repository
+        runs-on: ubuntu-latest
+        timeout-minutes: 5
+        permissions:
+            contents: read
+            pull-requests: write
+            models: read
+        steps:
+            - uses: actions/checkout@v6
+
+            - uses: actions/setup-python@v5
+              with:
+                python-version: "3.12"
+            
+            - uses: actions/download-artifact@v4
+              with:
+                name: test-log
+            
+            - name: Install OpenAI SDK
+              run: pip install google-genai
+
+            - name: Analyze failure
+              env: 
+                GEMINI_API_KEY: ${{secrets.GEMINI_API_KEY}}
+              run: python scripts/triage.py test-output.txt > triage-summary.md
+
+            - name: Comment on PR
+              env: 
+                GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
+              run: gh pr comment ${{ github.event.pull_request.number }} --body-file triage-summary.md
