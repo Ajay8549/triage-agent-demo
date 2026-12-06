@@ -57,7 +57,7 @@ jobs:
             
             - uses: actions/download-artifact@v4
               with:
-                name: test-output
+                name: test-log
             
             - name: Install OpenAI SDK
               run: pip install openai
