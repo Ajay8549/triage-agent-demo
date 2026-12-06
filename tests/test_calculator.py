@@ -2,7 +2,7 @@ import pytest
 from app.calculator import add, subtract, multiply, divide
 
 def test_Add():
-    assert add(2, 3) == 6
+    assert add(2, 3) == 5
 
 def test_Subtract():
     assert subtract(5, 3) == 2
