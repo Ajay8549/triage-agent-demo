@@ -60,11 +60,11 @@ jobs:
                 name: test-log
             
             - name: Install OpenAI SDK
-              run: pip install openai
+              run: pip install google-genai
 
             - name: Analyze failure
               env: 
-                GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
+                GEMINI_API_KEY: ${{secrets.GEMINI_API_KEY}}
               run: python scripts/triage.py test-output.txt > triage-summary.md
 
             - name: Comment on PR
