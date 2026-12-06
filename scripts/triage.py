@@ -16,6 +16,7 @@ with open(log_path) as f:
 
 log = "\n".join(lines[-300:]) # only the last 300 lines
 
+print(log[:1000], file=sys.stderr)
 client = OpenAI(
     base_url="https://models.github.ai/inference",
     api_key=os.environ["GITHUB_TOKEN"],
@@ -28,6 +29,8 @@ response = client.chat.completions.create(
         {"role": "user", "content": f"Test log:\n\n{log}"},
     ],
 )
+
+print(type(response), repr(response)[:300], file=sys.stderr)
 
 if isinstance(response, str):
     try:
