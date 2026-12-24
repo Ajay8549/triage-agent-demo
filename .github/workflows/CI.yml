@@ -87,7 +87,7 @@ jobs:
             - name: Check Staging Health
               run: |
                 for i in $(seq 1 20); do
-                  if curl -fsS "${{ vars.staging_url }}"/health"; then 
+                  if curl -fsS "${{ vars.STAGING_URL }}"/health"; then 
                     echo "staging is healthy"
                     exit 0
                   fi
@@ -95,7 +95,7 @@ jobs:
                     sleep 15
                   done
                   echo "staging never became healthy"
-                  exut 1
+                  exit 1
 
     deploy-prod:
         needs: smoke-test
