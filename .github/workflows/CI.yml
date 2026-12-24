@@ -87,7 +87,7 @@ jobs:
             - name: Wait for staging to run this commit
               run: |
                 for i in $(seq 1 30); do
-                  sha=("${{ vars.STAGING_URL }}/version" | jq -r '.commit') | sha="unreachable"
+                  sha=$(curl -fsS "${{ vars.STAGING_URL }}/version" | jq -r .commit) || sha="unreachable"
                   if [ "$sha" == "${{ github.sha }}" ]; then
                     echo "staging is running this ${{ github.sha }}"
                     exit 0
