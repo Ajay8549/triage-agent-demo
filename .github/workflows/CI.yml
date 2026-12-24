@@ -84,17 +84,18 @@ jobs:
         needs: deploy-staging
         runs-on: ubuntu-latest
         steps:
-            - name: Check Staging Health
+            - name: Wait for staging to run this commit
               run: |
-                for i in $(seq 1 20); do
-                  if curl -fsS "${{ vars.STAGING_URL }}/health"; then 
-                    echo "staging is healthy"
+                for i in $(seq 1 30); do
+                  sha=("${{ vars.STAGING_URL }}/version" | jq -r '.commit') | sha="unreachable"
+                  if [ "$sha" == "${{ github.sha }}" ]; then
+                    echo "staging is running this ${{ github.sha }}"
                     exit 0
                   fi
-                    echo "attempt $i failed, retrying in 15 seconds..."
+                    echo "attempt $i staging reports '$sha', want '${{ github.sha }}'..."
                     sleep 15
                   done
-                  echo "staging never became healthy"
+                  echo "staging never this commit"
                   exit 1
 
     deploy-prod:
@@ -104,6 +105,16 @@ jobs:
         steps:
             - name: Trigger production deploy
               run: curl -fsS -X POST "${{secrets.RENDER_PROD_HOOK}}"
+
+            - name: Wait for production to run this commit
+              run: |
+                for i in $(seq 1 30); do
+                sha=$(curl -fsS "${{ vars.PROD_URL }}/version" | jq -r .commit) || sha="unreachable"
+                [ "$sha" = "${{ github.sha }}" ] && echo "Production is running ${{ github.sha }}" && exit 0
+                echo "Attempt $i: production reports '$sha'"
+                sleep 15
+                done
+                exit 1
 
 
 
