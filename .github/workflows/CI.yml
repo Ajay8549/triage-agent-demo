@@ -78,7 +78,7 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - name: Trigger staging deploy
-              run: curl -fsS -x POST "${{secrets.RENDER_STAGING_HOOK}}"
+              run: curl -fsS -X POST "${{secrets.RENDER_STAGING_HOOK}}"
 
     smoke-test:
         needs: deploy-staging
@@ -87,7 +87,7 @@ jobs:
             - name: Check Staging Health
               run: |
                 for i in $(seq 1 20); do
-                  if curl -fsS "${{ vars.staging_url }}"/health"; then 
+                  if curl -fsS "${{ vars.STAGING_URL }}"/health"; then 
                     echo "staging is healthy"
                     exit 0
                   fi
@@ -95,7 +95,7 @@ jobs:
                     sleep 15
                   done
                   echo "staging never became healthy"
-                  exut 1
+                  exit 1
 
     deploy-prod:
         needs: smoke-test
@@ -103,7 +103,7 @@ jobs:
         environment: production
         steps:
             - name: Trigger production deploy
-              run: curl -fsS -x POST "${{secrets.RENDER_PROD_HOOK}}"
+              run: curl -fsS -X POST "${{secrets.RENDER_PROD_HOOK}}"
 
 
 
