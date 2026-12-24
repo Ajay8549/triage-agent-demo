@@ -22,4 +22,14 @@ def test_health():
     r = app.test_client().get("/health")
     assert r.status_code == 200
     assert r.get_json() == {"status": "ok"}
+
+def test_status():
+    r = app.test_client().get("/status")
+    assert r.status_code == 200
+    assert r.get_json() == {"status": "active"}
+
+def test_version():
+    r = app.test_client().get("/version")
+    assert r.status_code == 200
+    assert "commit" in r.get_json()
     
