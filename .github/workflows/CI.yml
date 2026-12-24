@@ -78,7 +78,7 @@ jobs:
         runs-on: ubuntu-latest
         steps:
             - name: Trigger staging deploy
-              run: curl -fsS -x POST "${{secrets.RENDER_STAGING_HOOK}}"
+              run: curl -fsS -X POST "${{secrets.RENDER_STAGING_HOOK}}"
 
     smoke-test:
         needs: deploy-staging
@@ -103,7 +103,7 @@ jobs:
         environment: production
         steps:
             - name: Trigger production deploy
-              run: curl -fsS -x POST "${{secrets.RENDER_PROD_HOOK}}"
+              run: curl -fsS -X POST "${{secrets.RENDER_PROD_HOOK}}"
 
 
 
