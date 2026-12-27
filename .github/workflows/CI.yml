@@ -116,6 +116,46 @@ jobs:
                 done
                 exit 1
 
+    report:
+        needs: [test, triage, deploy-staging, smoke-test, deploy-prod]
+        if: always()
+        runs-on: ubuntu-latest
+        timeout-minutes: 10
+        permissions:
+            contents: read
+            actions: read
+            pull-requests: write
+        steps:
+          - uses: actions/checkout@v4
+
+          - uses: actions/setup-python@v5
+            with:
+              python-version: "3.12"
+
+          - name: Install Gemini SDK
+            run: pip install google-genai
+
+          - name: Fetch job data
+            env:
+              GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            run: gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/jobs" > jobs.json
+
+          - name: Build report
+            env:
+              GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+            run: python scripts/report.py jobs.json > report.md
+
+          - name: Publish report
+            env:
+              GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            run: cat report.md >> "$GITHUB_STEP_SUMMARY"
+
+          - name: Comment on PR
+            if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+            env:
+              GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+            run: gh pr comment ${{ github.event.pull_request.number }} --body-file report.md
+
 
 
         
