@@ -95,7 +95,7 @@ jobs:
                     echo "attempt $i staging reports '$sha', want '${{ github.sha }}'..."
                     sleep 15
                   done
-                  echo "staging never this commit"
+                  echo "staging never reached this commit"
                   exit 1
 
     deploy-prod:
